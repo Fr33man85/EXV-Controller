@@ -6,10 +6,13 @@
 
 // PIN Definitions
 //
-#define stEnPin 32   // Stepper Enable
-#define stDirPin 33  // Stepper Direction
-#define stStepPin 25 // Stepper Step
-#define encSwPin 5   // Encoder Switch PIN
+// #define stEnPin 32   // Stepper Enable
+// #define stDirPin 33  // Stepper Direction
+// #define stStepPin 25 // Stepper Step
+#define stEnPin 5    // Stepper Enable
+#define stDirPin 8   // Stepper Direction
+#define stStepPin 15 // Stepper Step
+#define encSwPin 34  // Encoder Switch PIN
 #define encAPin 36   // Encoder PhaseA PIN
 #define encBPin 39   // Encoder PhaseB PIN
 
@@ -34,7 +37,7 @@ ESP32Encoder encoder;
 // Button Settings
 //
 // Instantiate
-OneButton pushButton(5, true);
+OneButton pushButton(encSwPin, true);
 
 // Variable declerations
 //
@@ -169,8 +172,7 @@ void LongPressStart()
     // Full Steps + 10 more to close position
     Serial.print("Set Run Current: ");
     Serial.println(EXV.runCurrent);
-    
-    
+
     driver.shaft(false);
 
     for (int i = EXV.steps + 10; i > 0; i--)
@@ -189,6 +191,17 @@ void LongPressStart()
         selStpCount =    // Steps selected
         actPercCount =   // Percent actual
         actStpCount = 0; // Steps actual
+  }
+}
+
+void go(int steps)
+{
+  for (int i = steps; i > 0; i--)
+  {
+    digitalWrite(stStepPin, HIGH);
+    delayMicroseconds(pulsDelay);
+    digitalWrite(stStepPin, LOW);
+    delayMicroseconds(pulsDelay);
   }
 }
 
@@ -234,13 +247,13 @@ void setup()
   // Serial UART to TMC
   Serial2.begin(115200); // HW UART drivers
 
-  driver.begin();               // SPI: Init CS pins and possible SW SPI pins
-  driver.toff(5);               // Enables driver in software
-  driver.microsteps(0);         // Set microsteps to 1/16th
-  driver.rms_current(500,0.5);
+  driver.begin();       // SPI: Init CS pins and possible SW SPI pins
+  driver.toff(5);       // Enables driver in software
+  driver.microsteps(0); // Set microsteps to 1/16th
+  driver.rms_current(500, 0.5);
   driver.en_spreadCycle(false); // Toggle spreadCycle on TMC2208/2209/2224
   driver.pwm_autoscale(true);   // Needed for stealthChop
- 
+
   // Timer Setup
   //
   // set timers to actual
@@ -374,13 +387,15 @@ void setup()
 
   driver.shaft(false);
 
-  for (int i = EXV.steps + 10; i > 0; i--)
-  {
-    digitalWrite(stStepPin, HIGH);
-    delayMicroseconds(pulsDelay);
-    digitalWrite(stStepPin, LOW);
-    delayMicroseconds(pulsDelay);
-  }
+  go(EXV.steps + 10);
+
+  // for (int i = EXV.steps + 10; i > 0; i--)
+  // {
+  //   digitalWrite(stStepPin, HIGH);
+  //   delayMicroseconds(pulsDelay);
+  //   digitalWrite(stStepPin, LOW);
+  //   delayMicroseconds(pulsDelay);
+  // }
 
   encoder.clearCount();
 
@@ -533,13 +548,10 @@ void loop()
 
   if (move)
   {
-  
 
     if (diffCount > 0)
     {
-      // int diffStep = goCount - stepCount;
       Serial.println("Open Valve...");
-
       driver.shaft(true);
 
       for (int i = diffCount; i > 0; i--)
@@ -554,10 +566,9 @@ void loop()
 
     if (diffCount < 0)
     {
-      // int diffStep = stepCount - goCount;
       Serial.println("Close Valve...");
-
       driver.shaft(false);
+
       for (int i = diffCount; i < 0; i++)
       {
         actStpCount = actStpCount - 1;
@@ -568,9 +579,8 @@ void loop()
       }
     }
 
-    move = false;
     
-
+    move = false;
   }
   else
   {
