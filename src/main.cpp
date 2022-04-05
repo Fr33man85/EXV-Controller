@@ -6,9 +6,6 @@
 
 // PIN Definitions
 //
-// #define stEnPin 32   // Stepper Enable
-// #define stDirPin 33  // Stepper Direction
-// #define stStepPin 25 // Stepper Step
 #define stEnPin 5    // Stepper Enable
 #define stDirPin 8   // Stepper Direction
 #define stStepPin 15 // Stepper Step
@@ -59,12 +56,12 @@ bool statOLa,
     statS2gb,
     statOT;
 
-bool shaft = false;
+
 bool move = false;
 bool next, prev, select;
 int item;
 bool cycle = false;
-bool diss2g, diss2vs;
+
 
 String textValve, textOL, textSHph, textSHgnd, textOT;
 
@@ -87,13 +84,13 @@ int pulsDelay = 1000;
 struct valve
 {
   int runCurrent;
-  int holdCurrent;
+  float holdCurrentFactor;
   int steps;
 };
 //  current  run, hold, steps
-valve EX4 = {500, 100, 750};  // EX4..6
-valve EX7 = {750, 250, 1600}; // EX7
-valve EX8 = {800, 500, 2600}; // EX8
+valve EX4 = {500, 0.2, 750};  // EX4..6
+valve EX7 = {750, 0.3, 1600}; // EX7
+valve EX8 = {800, 0.6, 2600}; // EX8
 valve EXV;
 
 //
@@ -279,7 +276,7 @@ void setup()
       Serial.println(next);
 
       encCount_last = encCount;
-      timer2_last = micros();
+
     }
 
     // Generate 'prev' impulse from encoder
@@ -291,7 +288,7 @@ void setup()
       Serial.println(prev);
 
       encCount_last = encCount;
-      timer2_last = micros();
+ 
     }
 
     // Reset the 'next'/'prev' impulse after next cycle if set
@@ -380,28 +377,19 @@ void setup()
   } while (u8g2.nextPage());
 
   // Do first Move of Valve to close
-  driver.rms_current(EXV.runCurrent); // Set motor RMS current
+  driver.rms_current(EXV.runCurrent, EXV.holdCurrentFactor); // Set motor RMS current
 
   Serial.print("Set Run Current: ");
   Serial.println(EXV.runCurrent);
+  Serial.print("Set Hold Current: ");
+  Serial.println(EXV.holdCurrentFactor);
 
   driver.shaft(false);
 
   go(EXV.steps + 10);
 
-  // for (int i = EXV.steps + 10; i > 0; i--)
-  // {
-  //   digitalWrite(stStepPin, HIGH);
-  //   delayMicroseconds(pulsDelay);
-  //   digitalWrite(stStepPin, LOW);
-  //   delayMicroseconds(pulsDelay);
-  // }
-
   encoder.clearCount();
 
-  driver.ihold(EXV.holdCurrent); // Set motor RMS current
-  Serial.print("Set Hold Current: ");
-  Serial.println(EXV.holdCurrent);
 }
 
 //
@@ -421,10 +409,6 @@ void loop()
   int cW = u8g2.getMaxCharWidth();
 
   // Row #1
-  // u8g2.setCursor(0, cH -3);
-  // u8g2.print(F("Valve Type:"));
-  // u8g2.setCursor(cW * 13, cH - 3);
-  // u8g2.print(textValve);
   u8g2.setCursor(0, cH * 1 - 3);
   u8g2.print(F("Current max:"));
   u8g2.setCursor(cW * 13, cH * 1 - 3);
@@ -448,7 +432,6 @@ void loop()
   // Row #4
   u8g2.setCursor(0, cH * 4 - 3);
   u8g2.print(F("T| OL | SC PH | GND |"));
-
   // Row #5
   u8g2.setCursor(0, cH * 5 - 3);
   u8g2.print(textOT);
@@ -458,7 +441,6 @@ void loop()
   u8g2.print(textSHph);
   u8g2.setCursor(cW * 16, cH * 5 - 3);
   u8g2.print(textSHgnd);
-
   // Big Row
   u8g2.setCursor(cW * 9, 61);
   u8g2.print(actStpCount);
@@ -483,7 +465,7 @@ void loop()
     // Serial.println(next);
 
     encCount_last = encCount;
-    timer2_last = micros();
+  
   }
 
   // Generate 'prev' impulse from encoder
@@ -495,7 +477,7 @@ void loop()
     // Serial.println(prev);
 
     encCount_last = encCount;
-    timer2_last = micros();
+
   }
 
   // Reset the 'next'/'prev' impulse after next cycle if set
@@ -544,7 +526,7 @@ void loop()
   actPercCount = actStpCount * 100 / EXV.steps;
   diffCount = (EXV.steps * selPercCount / 100) - actStpCount;
 
-  // go = soll - ist;
+
 
   if (move)
   {
