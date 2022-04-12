@@ -4,6 +4,10 @@
 #include "TMCStepper.h"
 #include "OneButton.h"
 
+TaskHandle_t  Core0TaskHnd ;  
+TaskHandle_t  Core1TaskHnd ;
+
+
 // PIN Definitions
 //
 #define stEnPin 5    // Stepper Enable
@@ -202,11 +206,66 @@ void go(int steps)
   }
 }
 
+
+void CoreTask0( void * parameter ) 
+{ 
+    disableCore0WDT();
+
+  for (;;) 
+  { 
+    
+   if (move)
+  {
+
+    if (diffCount > 0)
+    {
+      Serial.println("Open Valve...");
+      driver.shaft(true);
+
+      for (int i = diffCount; i > 0; i--)
+      {
+        actStpCount = actStpCount + 1;
+        digitalWrite(stStepPin, HIGH);
+        delayMicroseconds(pulsDelay);
+        digitalWrite(stStepPin, LOW);
+        delayMicroseconds(pulsDelay);
+      }
+    }
+
+    if (diffCount < 0)
+    {
+      Serial.println("Close Valve...");
+      driver.shaft(false);
+
+      for (int i = diffCount; i < 0; i++)
+      {
+        actStpCount = actStpCount - 1;
+        digitalWrite(stStepPin, HIGH);
+        delayMicroseconds(pulsDelay);
+        digitalWrite(stStepPin, LOW);
+        delayMicroseconds(pulsDelay);
+      }
+    }
+
+    
+    move = false;
+  }
+
+  yield();
+  delay(500);
+  } 
+} 
+
+
+
 //
 // SETUP
 //
 void setup()
 {
+
+  xTaskCreatePinnedToCore(CoreTask0,"CPU_0",1000,NULL,1,&Core0TaskHnd,0);
+  
 
   // PinModes
   //
@@ -528,45 +587,43 @@ void loop()
 
 
 
-  if (move)
-  {
+  // if (move)
+  // {
 
-    if (diffCount > 0)
-    {
-      Serial.println("Open Valve...");
-      driver.shaft(true);
+  //   if (diffCount > 0)
+  //   {
+  //     Serial.println("Open Valve...");
+  //     driver.shaft(true);
 
-      for (int i = diffCount; i > 0; i--)
-      {
-        actStpCount = actStpCount + 1;
-        digitalWrite(stStepPin, HIGH);
-        delayMicroseconds(pulsDelay);
-        digitalWrite(stStepPin, LOW);
-        delayMicroseconds(pulsDelay);
-      }
-    }
+  //     for (int i = diffCount; i > 0; i--)
+  //     {
+  //       actStpCount = actStpCount + 1;
+  //       digitalWrite(stStepPin, HIGH);
+  //       delayMicroseconds(pulsDelay);
+  //       digitalWrite(stStepPin, LOW);
+  //       delayMicroseconds(pulsDelay);
+  //     }
+  //   }
 
-    if (diffCount < 0)
-    {
-      Serial.println("Close Valve...");
-      driver.shaft(false);
+  //   if (diffCount < 0)
+  //   {
+  //     Serial.println("Close Valve...");
+  //     driver.shaft(false);
 
-      for (int i = diffCount; i < 0; i++)
-      {
-        actStpCount = actStpCount - 1;
-        digitalWrite(stStepPin, HIGH);
-        delayMicroseconds(pulsDelay);
-        digitalWrite(stStepPin, LOW);
-        delayMicroseconds(pulsDelay);
-      }
-    }
+  //     for (int i = diffCount; i < 0; i++)
+  //     {
+  //       actStpCount = actStpCount - 1;
+  //       digitalWrite(stStepPin, HIGH);
+  //       delayMicroseconds(pulsDelay);
+  //       digitalWrite(stStepPin, LOW);
+  //       delayMicroseconds(pulsDelay);
+  //     }
+  //   }
 
     
-    move = false;
-  }
-  else
-  {
-  }
+  //   move = false;
+  // }
+ 
 
   cycle = true;
 
