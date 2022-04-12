@@ -304,7 +304,7 @@ void setup()
   Serial2.begin(115200); // HW UART drivers
 
   driver.begin();       // SPI: Init CS pins and possible SW SPI pins
-  driver.toff(5);       // Enables driver in software
+  driver.toff(0);       // Enables driver in software
   driver.microsteps(0); // Set microsteps to 1/16th
   driver.rms_current(500, 0.5);
   driver.en_spreadCycle(false); // Toggle spreadCycle on TMC2208/2209/2224
@@ -436,7 +436,8 @@ void setup()
   } while (u8g2.nextPage());
 
   // Do first Move of Valve to close
-  driver.rms_current(EXV.runCurrent, EXV.holdCurrentFactor); // Set motor RMS current
+  driver.toff(5);                                               // Enables driver in software
+  driver.rms_current(EXV.runCurrent, EXV.holdCurrentFactor);    // Set motor RMS current
 
   Serial.print("Set Run Current: ");
   Serial.println(EXV.runCurrent);
