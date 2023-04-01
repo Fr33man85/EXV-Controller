@@ -1,0 +1,633 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 210 297"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2 (dc2aedaf03, 2022-05-15)"
+   sodipodi:docname="Zeichnung.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="1"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="1.0154442"
+     inkscape:cx="307.25469"
+     inkscape:cy="382.09878"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="1912"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs2" />
+  <g
+     inkscape:label="Ebene 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395"
+       width="28.302776"
+       height="21.137516"
+       x="10.609654"
+       y="241.92906" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-7"
+       width="28.302776"
+       height="21.137516"
+       x="43.301144"
+       y="241.92906" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="15.284102"
+       y="253.35669"
+       id="text7787"><tspan
+         sodipodi:role="line"
+         id="tspan7785"
+         x="15.284102"
+         y="253.35669"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">3S Battery</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="47.269432"
+       y="253.37607"
+       id="text7787-0"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6"
+         x="47.269432"
+         y="253.37607"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">3S-Charger</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="48.38929"
+       y="245.10895"
+       id="text7787-0-6"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7"
+         x="48.38929"
+         y="245.10895"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">+</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="178.10126"
+       y="156.0439"
+       id="text7787-0-6-9"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9"
+         x="178.10126"
+         y="156.0439"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">Vmot</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="147.31175"
+       y="147.36642"
+       id="text7787-0-6-9-3"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2"
+         x="147.31175"
+         y="147.36642"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">Vss</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="162.711"
+       y="155.71989"
+       id="text7787-0-6-9-6"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-9"
+         x="162.711"
+         y="155.71989"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">-</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="148.19864"
+       y="150.90811"
+       id="text7787-0-6-9-6-2"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-9-8"
+         x="148.19864"
+         y="150.90811"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">-</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="102.68939"
+       y="147.36642"
+       id="text7787-0-6-9-3-2"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2-8"
+         x="102.68939"
+         y="147.36642"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">Vss</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="108.32025"
+       y="143.49341"
+       id="text7787-0-6-9-3-2-1"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2-8-3"
+         x="109.40546"
+         y="143.49341"
+         style="text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">EN - GPIO </tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="108.32025"
+       y="139.57233"
+       id="text7787-0-6-9-3-2-1-2"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2-8-3-6"
+         x="109.40546"
+         y="139.57233"
+         style="text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">M-DIR - GPIO8 </tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="108.32025"
+       y="135.65125"
+       id="text7787-0-6-9-3-2-1-1"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2-8-3-8"
+         x="109.40546"
+         y="135.65125"
+         style="text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">M-STP - GPIO15 </tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="108.32025"
+       y="131.73016"
+       id="text7787-0-6-9-3-2-1-1-4"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2-8-3-8-0"
+         x="109.40546"
+         y="131.73016"
+         style="text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">M-EN - GPIO5 </tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="108.32025"
+       y="127.80908"
+       id="text7787-0-6-9-3-2-1-1-3"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2-8-3-8-09"
+         x="108.32025"
+         y="127.80908"
+         style="text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">M-TX - GPIO</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="108.32025"
+       y="123.88799"
+       id="text7787-0-6-9-3-2-1-1-4-3"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-2-8-3-8-0-5"
+         x="108.32025"
+         y="123.88799"
+         style="text-align:end;text-anchor:end;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">M-RX - GPIO</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="103.5624"
+       y="150.90811"
+       id="text7787-0-6-9-6-2-5"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-9-9-8-3"
+         x="103.5624"
+         y="150.90811"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">-</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="51.855972"
+       y="262.21201"
+       id="text7787-0-6-6"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-6"
+         x="51.855972"
+         y="262.21201"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">USB-C</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="62.592056"
+       y="245.10895"
+       id="text7787-0-6-2"><tspan
+         sodipodi:role="line"
+         id="tspan7785-6-7-5"
+         x="62.592056"
+         y="245.10895"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">-</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-5"
+       width="28.370186"
+       height="11.710958"
+       x="10.57595"
+       y="217.71262" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="18.068428"
+       y="224.72229"
+       id="text7787-7"><tspan
+         sodipodi:role="line"
+         id="tspan7785-3"
+         x="18.068428"
+         y="224.72229"
+         style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">3S BMS</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-5-8"
+       width="28.370186"
+       height="11.710958"
+       x="96.761658"
+       y="194.41685" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-5-8-34"
+       width="9.4796438"
+       height="4.2850118"
+       x="68.672737"
+       y="217.65367" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-5-8-34-1"
+       width="9.4796438"
+       height="4.2850118"
+       x="83.420532"
+       y="217.65367" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="110.98706"
+       y="199.43906"
+       id="text7787-7-6"><tspan
+         sodipodi:role="line"
+         id="tspan7785-3-8"
+         x="110.98706"
+         y="199.43906"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">Step-Down</tspan><tspan
+         sodipodi:role="line"
+         x="110.98706"
+         y="203.40781"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15206">5V</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396876;stroke-opacity:1"
+       id="rect5395-5-8-1"
+       width="72.789482"
+       height="36.527557"
+       x="36.464218"
+       y="115.03102" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396876;stroke-opacity:1"
+       id="rect5395-5-8-1-9"
+       width="59.644108"
+       height="17.356918"
+       x="36.286976"
+       y="69.348518" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="72.790749"
+       y="150.81277"
+       id="text7787-7-6-6"><tspan
+         sodipodi:role="line"
+         x="72.790749"
+         y="150.81277"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15206-4">ESP32</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="66.109032"
+       y="79.181168"
+       id="text7787-7-6-6-9"><tspan
+         sodipodi:role="line"
+         x="66.109032"
+         y="79.181168"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15206-4-0">OLED</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396876;stroke-opacity:1"
+       id="rect5395-5-8-1-9-7"
+       width="59.644108"
+       height="17.356918"
+       x="36.286968"
+       y="90.701012" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="66.109032"
+       y="100.53366"
+       id="text7787-7-6-6-9-8"><tspan
+         sodipodi:role="line"
+         x="66.109032"
+         y="100.53366"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15206-4-0-2">Encoder</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-5-8-8"
+       width="28.370186"
+       height="11.710958"
+       x="159.57709"
+       y="194.41685" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="173.80249"
+       y="199.43906"
+       id="text7787-7-6-0"><tspan
+         sodipodi:role="line"
+         x="173.80249"
+         y="199.43906"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15206-6">MosFET</tspan><tspan
+         sodipodi:role="line"
+         x="173.80249"
+         y="203.40781"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15284">Modul</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-5-8-3"
+       width="28.370186"
+       height="11.710958"
+       x="159.52206"
+       y="171.75494" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="173.74745"
+       y="176.77715"
+       id="text7787-7-6-5"><tspan
+         sodipodi:role="line"
+         id="tspan7785-3-8-5"
+         x="173.74745"
+         y="176.77715"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583">Step-Up</tspan><tspan
+         sodipodi:role="line"
+         x="173.74745"
+         y="180.7459"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15206-0">24V</tspan></text>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       id="rect5395-5-8-3-2"
+       width="56.743633"
+       height="38.427296"
+       x="145.54617"
+       y="118.93492" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:3.175px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583;stroke-opacity:1"
+       x="173.99008"
+       y="138.2892"
+       id="text7787-7-6-5-8"><tspan
+         sodipodi:role="line"
+         x="173.99008"
+         y="138.2892"
+         style="text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
+         id="tspan15206-0-6">TMC2209</tspan></text>
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396875;stroke-opacity:1"
+       d="M 15.663243,241.79677 V 229.52216"
+       id="path8882" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396875;stroke-opacity:1"
+       d="M 49.617589,241.79677 V 226.35951"
+       id="path8882-6" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396874;stroke-opacity:1"
+       d="M 182.79011,226.25091 V 206.32625"
+       id="path8882-6-1" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396876;stroke-opacity:1"
+       d="M 182.98855,226.2367 H 39.044719"
+       id="path8882-6-8" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 19.118396,241.79677 V 229.52216"
+       id="path12703" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 22.573549,241.79677 V 229.52216"
+       id="path12703-3" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 26.028702,241.79677 V 229.52216"
+       id="path12703-7" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="m 63.793168,241.79677 v -21.6138"
+       id="path12703-7-6" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 163.27453,220.19306 V 206.32625"
+       id="path12703-7-6-1" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396874;stroke-opacity:1"
+       d="M 120.40974,226.25091 V 206.32625"
+       id="path8882-6-1-9" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 100.89417,220.19306 V 206.32625"
+       id="path12703-7-6-1-6" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396875;stroke-opacity:1"
+       d="M 120.80662,194.21843 V 146.43471"
+       id="path8882-6-1-9-8" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396875;stroke-opacity:1"
+       d="m 109.11322,146.23626 h 36.23452"
+       id="path8882-6-1-9-8-5" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 114.57957,194.35156 V 149.97744"
+       id="path12703-7-6-1-6-2" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="m 109.11322,149.779 h 36.23452"
+       id="path12703-7-6-1-6-2-3" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396874;stroke-opacity:1"
+       d="M 182.98855,194.21842 V 183.57684"
+       id="path8882-6-1-1" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 163.47297,194.21842 V 183.57684"
+       id="path12703-7-6-1-2" />
+    <path
+       style="fill:none;fill-opacity:1;stroke:#ff0202;stroke-width:0.396873;stroke-opacity:1"
+       d="M 182.98855,171.5565 V 157.56067"
+       id="path8882-6-1-1-6" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="M 163.47297,171.5565 V 157.56067"
+       id="path12703-7-6-1-2-6" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="m 70.050437,219.99461 -31.005714,1e-5"
+       id="path12703-7-9" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396876;stroke-opacity:1"
+       d="m 74.672038,218.59465 -4.686629,1.40836"
+       id="path12703-7-9-9" />
+    <path
+       style="fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:0.396875;stroke-opacity:1"
+       d="m 163.47297,219.99461 -88.854923,1e-5"
+       id="path12703-7-9-6" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#b4a700;stroke-width:0.396875;stroke-opacity:1"
+       d="m 133.51187,142.73611 1e-5,57.53676"
+       id="path12703-7-9-2-2-4" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#b4a700;stroke-width:0.396875;stroke-opacity:1"
+       d="m 159.37883,200.07389 -25.66867,1e-5"
+       id="path12703-7-9-2-0" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#b4a700;stroke-width:0.396875;stroke-opacity:1"
+       d="m 133.71035,142.53766 -24.25821,1e-5"
+       id="path12703-7-9-2-0-4" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#00b423;stroke-width:0.396875;stroke-opacity:1"
+       d="m 145.34774,138.83906 -35.8956,1e-5"
+       id="path12703-7-9-2-0-4-2" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#00b423;stroke-width:0.396875;stroke-opacity:1"
+       d="m 145.34774,135.14046 -35.8956,1e-5"
+       id="path12703-7-9-2-0-4-5" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#00b423;stroke-width:0.396875;stroke-opacity:1"
+       d="m 145.34774,131.44186 -35.8956,1e-5"
+       id="path12703-7-9-2-0-4-3" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 145.34774,127.74326 -35.8956,10e-6"
+       id="path12703-7-9-2-0-4-5-6" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 145.34774,124.04466 -35.8956,1e-5"
+       id="path12703-7-9-2-0-4-3-7" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="M 36.088529,100.58792 H 28.557693"
+       id="path19547" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="M 36.08853,104.44817 H 32.59685"
+       id="path19547-0" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 24.129154,125.45264 h 12.15032"
+       id="path19549" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="M 19.871668,129.37372 H 36.279474"
+       id="path19549-4" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 28.469066,121.53155 h 7.810407"
+       id="path19549-0" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 32.59685,117.61046 h 3.682624"
+       id="path19549-0-7" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 28.557693,100.38948 v 21.34051"
+       id="path19551" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 32.795286,104.24973 v 13.16229"
+       id="path19551-3" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="M 36.088529,96.727668 H 24.320099"
+       id="path19553" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="M 36.088528,92.867417 H 20.274742"
+       id="path19553-7" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 24.320099,96.529443 -0.0062,28.724507"
+       id="path19557" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396875;stroke-opacity:1"
+       d="m 20.076305,92.668319 -0.0062,36.446751"
+       id="path19557-0" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396877;stroke-opacity:1"
+       d="M 36.088527,76.300399 H 10.484189"
+       id="path19547-7" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 36.088532,79.427667 H 13.804047"
+       id="path19547-0-9" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 13.804047,133.2948 H 36.279475"
+       id="path19549-0-7-9" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 10.08731,137.21588 H 36.183998"
+       id="path19549-0-7-9-1" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 10.285751,76.101959 V 137.01744"
+       id="path19551-31" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 14.002486,79.229226 V 133.09636"
+       id="path19551-3-2" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396877;stroke-opacity:1"
+       d="M 36.088538,73.394048 H 6.9897779"
+       id="path19553-3" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 36.088537,70.487689 H 3.3094273"
+       id="path19553-7-0" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396877;stroke-opacity:1"
+       d="M 6.791337,73.194931 6.785137,140.9392"
+       id="path19557-7" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="m 3.1109894,70.288985 -0.0062,74.570895"
+       id="path19557-0-5" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 6.5866968,141.13696 H 36.183997"
+       id="path19549-0-7-9-9" />
+    <path
+       style="fill:#d2ff00;fill-opacity:1;stroke:#009fb4;stroke-width:0.396876;stroke-opacity:1"
+       d="M 2.9063515,145.05805 H 36.184004"
+       id="path19549-0-7-9-13" />
+  </g>
+</svg>
