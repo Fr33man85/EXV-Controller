@@ -16,6 +16,7 @@ TaskHandle_t  Core1TaskHnd ;
 #define encSwPin 34  // Encoder Switch PIN
 #define encAPin 36   // Encoder PhaseA PIN
 #define encBPin 39   // Encoder PhaseB PIN
+#define powerPin 1
 
 // OLED Settings
 //
@@ -62,7 +63,7 @@ bool statOLa,
 
 
 bool move = false;
-bool next, prev, select;
+bool next, prev, sel;
 int item;
 bool cycle = false;
 
@@ -106,7 +107,7 @@ void Click()
 
   if (startup)
   {
-    select = true;
+    sel = true;
   }
   else
   {
@@ -206,7 +207,6 @@ void go(int steps)
   }
 }
 
-
 void CoreTask0( void * parameter ) 
 { 
     disableCore0WDT();
@@ -273,7 +273,10 @@ void setup()
   pinMode(stEnPin, OUTPUT);
   pinMode(stStepPin, OUTPUT);
   pinMode(stDirPin, OUTPUT);
+  pinMode(powerPin, OUTPUT);
 
+
+  digitalWrite(powerPin, LOW);
   digitalWrite(stEnPin, LOW);
 
   // Encoder Setup
