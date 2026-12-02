@@ -4,494 +4,420 @@
 #include "TMCStepper.h"
 #include "OneButton.h"
 
-TaskHandle_t  Core0TaskHnd ;  
-TaskHandle_t  Core1TaskHnd ;
-
-
+// =====================================================================
 // PIN Definitions
-//
-#define stEnPin 5    // Stepper Enable
-#define stDirPin 8   // Stepper Direction
+// =====================================================================
+#define stEnPin 5    // Stepper Enable (LOW = enabled)
+#define stDirPin 8   // Stepper Direction (direction is set via UART / shaft())
+                     // NOTE: GPIO6..11 are SPI-flash pins on ESP32-WROOM modules.
 #define stStepPin 15 // Stepper Step
 #define encSwPin 34  // Encoder Switch PIN
 #define encAPin 36   // Encoder PhaseA PIN
 #define encBPin 39   // Encoder PhaseB PIN
-#define powerPin 1
+#define powerPin 1   // NOTE: GPIO1 is UART0 TX (Serial) - re-checked by Serial.begin()
 
-// OLED Settings
-//
-// Instantiate
+// =====================================================================
+// OLED
+// =====================================================================
 U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
 
-// Stepper Settings
-//
-#define SERIAL_PORT Serial2 // TMC2208/TMC2224 HardwareSerial port
-#define DRIVER_ADDRESS 0b00 // TMC2209 Driver address according to MS1 and MS2
+// =====================================================================
+// Stepper driver (TMC2209 via UART)
+// =====================================================================
+#define SERIAL_PORT Serial2 // HardwareSerial port to TMC2209
+#define DRIVER_ADDRESS 0b00 // TMC2209 address according to MS1 and MS2
 #define R_SENSE 0.11f
-// Instantiate
 TMC2209Stepper driver(&SERIAL_PORT, R_SENSE, DRIVER_ADDRESS);
 
-// Encoder Settings
-//
-// Instantiate
-ESP32Encoder encoder;
+// The driver UART is used from both cores (motion task + status polling)
+SemaphoreHandle_t driverMutex;
 
-// Button Settings
-//
-// Instantiate
+// =====================================================================
+// Encoder / Button
+// =====================================================================
+ESP32Encoder encoder;
 OneButton pushButton(encSwPin, true);
 
-// Variable declerations
-//
-bool startup = true;
-int encCount, encCount_last;
-int selPercCount, // Percent selected
-    selStpCount,  // Steps selected
-    actPercCount, // Percent actual
-    actStpCount,  // Steps actual
-    diffCount;    // difference
-
-uint32_t status;
-
-bool statOLa,
-    statOLb,
-    statS2vsa,
-    statS2vsb,
-    statS2ga,
-    statS2gb,
-    statOT;
-
-
-bool move = false;
-bool next, prev, sel;
-int item;
-bool cycle = false;
-
-
-String textValve, textOL, textSHph, textSHgnd, textOT;
-
-// Timers
-long int startMicros, stopMicros, durationMicros;
-bool t0q, t1q, t2q, t3q;
-long int timer0 = 10000;
-long int timer1 = 4000;
-long int timer2 = 2000;
-long int timer3 = 1000;
-long int timer0_last, timer1_last, timer2_last, timer3_last;
-
-// Trigger
-bool ptrig0, ptrig1 = false;
-
-// Valve Settings
-//
-int pulsDelay = 1000;
-
-struct valve
+// =====================================================================
+// Valve definitions
+// =====================================================================
+struct Valve
 {
-  int runCurrent;
-  float holdCurrentFactor;
-  int steps;
+  const char *name;
+  uint16_t runCurrent;      // phase current [mA RMS]
+  float holdCurrentFactor;  // hold current = factor * runCurrent
+  uint16_t steps;           // full steps for 0..100 % opening
+  uint16_t stepsPerSec;     // full step rate
+  uint16_t closeOverdrive;  // extra steps when driving into the closed end stop
 };
-//  current  run, hold, steps
-valve EX4 = {500, 0.2, 750};  // EX4..6
-valve EX7 = {750, 0.3, 1600}; // EX7
-valve EX8 = {800, 0.6, 2600}; // EX8
-valve EXV;
 
+// Emerson EX4..EX8: values as used before (500 full steps/s).
 //
-// Functions
-//
+// Danfoss ETS 25 (e.g. 034G4221), data sheet values:
+//   bipolar permanent magnet stepper, 2-phase full step
+//   phase resistance 52 Ohm +-10 %, phase inductance 85 mH
+//   phase current 100 mA RMS (141 mA peak), supply 12 V DC
+//   2625 steps full stroke (tolerance +160 / -0)
+//   chopper drive 0..300 full steps/s, 300 recommended
+//   -> overdrive of 160 steps when closing covers the stroke tolerance
+const Valve valves[] = {
+    //  name     run mA  hold  steps  steps/s  overdrive
+    {"EX4-6",    500,   0.2f,  750,   500,     10},
+    {"EX7",      750,   0.3f,  1600,  500,     10},
+    {"EX8",      800,   0.6f,  2600,  500,     10},
+    {"ETS25",    100,   0.5f,  2625,  300,     160},
+};
+const int valveCount = sizeof(valves) / sizeof(valves[0]);
+
+Valve EXV; // selected valve
+
+// =====================================================================
+// State shared between UI (core 1) and motion task (core 0)
+// =====================================================================
+volatile int32_t actStpCount = 0;    // actual position [steps]
+volatile int32_t targetStpCount = 0; // requested position [steps]
+volatile bool homeRequest = false;   // drive to closed end stop and reset position
+volatile bool moving = false;
+volatile bool driverFault = false;   // over temperature -> driver disabled
+
+TaskHandle_t motionTaskHnd;
+
+// UI state
+bool startup = true;
+bool sel = false;
+int item = 0;
+int selPercCount = 0; // selected opening [%]
+int64_t encCount_last = 0;
+
+const char *textOL = "---", *textSHph = "---", *textSHgnd = "---", *textOT = " ";
+
+// Status polling timer
+const uint32_t statusInterval = 500000; // [us]
+uint32_t statusLast = 0;
+
+// =====================================================================
+// Helpers
+// =====================================================================
+uint32_t halfPeriodUs()
+{
+  return 500000UL / EXV.stepsPerSec;
+}
+
+void stepPulse(uint32_t halfPeriod)
+{
+  digitalWrite(stStepPin, HIGH);
+  delayMicroseconds(halfPeriod);
+  digitalWrite(stStepPin, LOW);
+  delayMicroseconds(halfPeriod);
+}
+
+void setDirection(bool open)
+{
+  xSemaphoreTake(driverMutex, portMAX_DELAY);
+  driver.shaft(open);
+  xSemaphoreGive(driverMutex);
+  delayMicroseconds(20); // let the direction settle before the next step
+}
+
+// Returns encoder movement as -1 / 0 / +1 (one count per change)
+int readEncoder()
+{
+  int64_t c = encoder.getCount();
+  int dir = 0;
+  if (c > encCount_last)
+    dir = 1;
+  else if (c < encCount_last)
+    dir = -1;
+  encCount_last = c;
+  return dir;
+}
+
+void showMessage(const char *msg)
+{
+  u8g2.clearBuffer();
+  u8g2.setFont(u8g2_font_6x10_mr);
+  u8g2.setCursor(10, 20);
+  u8g2.print(msg);
+  u8g2.sendBuffer();
+}
+
+// =====================================================================
+// Motion task (core 0)
+// =====================================================================
+void motionTask(void *parameter)
+{
+  disableCore0WDT(); // the step loop busy-waits
+
+  for (;;)
+  {
+    if (driverFault)
+    {
+      vTaskDelay(pdMS_TO_TICKS(100));
+      continue;
+    }
+
+    if (homeRequest)
+    {
+      moving = true;
+      Serial.println("Referencing: closing valve...");
+      setDirection(false);
+      uint32_t hp = halfPeriodUs();
+      for (int i = EXV.steps + EXV.closeOverdrive; i > 0 && !driverFault; i--)
+        stepPulse(hp);
+      actStpCount = 0;
+      targetStpCount = 0;
+      homeRequest = false;
+      moving = false;
+      continue;
+    }
+
+    if (targetStpCount != actStpCount)
+    {
+      moving = true;
+      bool open = targetStpCount > actStpCount;
+      Serial.println(open ? "Open Valve..." : "Close Valve...");
+      setDirection(open);
+      uint32_t hp = halfPeriodUs();
+
+      // Target may change while moving; stop when reached, on direction
+      // change (handled in the next iteration) or on a new home request.
+      while (!homeRequest && !driverFault)
+      {
+        int32_t t = targetStpCount;
+        if (t == actStpCount || (t > actStpCount) != open)
+          break;
+        stepPulse(hp);
+        actStpCount += open ? 1 : -1;
+      }
+      moving = false;
+      continue;
+    }
+
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+}
+
+// =====================================================================
+// Button callbacks
+// =====================================================================
 void Click()
 {
-  Serial.println("Click");
-
   if (startup)
-  {
     sel = true;
-  }
   else
-  {
-    move = true;
-  }
+    targetStpCount = (int32_t)EXV.steps * selPercCount / 100;
 }
 
 void DoubleClick()
 {
-  Serial.println("DoubleClick");
-
   if (startup)
-  {
-  }
-  else
-  {
-    Serial.println("***********");
-    Serial.print("selPercCount = ");
-    Serial.println(selPercCount);
-    Serial.print("selStpCount = ");
-    Serial.println(selStpCount);
-    Serial.print("actPercCount = ");
-    Serial.println(actPercCount);
-    Serial.print("actStpCount = ");
-    Serial.println(actStpCount);
-    Serial.print("diffCount = ");
-    Serial.println(diffCount);
-    Serial.print("cur_a = ");
-    Serial.println(driver.cur_a(), DEC);
-    Serial.print("cur_b = ");
-    Serial.println(driver.cur_b(), DEC);
+    return;
 
-    Serial.print("CHOPCONF: ");
-    Serial.println(driver.CHOPCONF(), BIN);
+  Serial.println("***********");
+  Serial.printf("Valve        = %s\n", EXV.name);
+  Serial.printf("selPercCount = %d\n", selPercCount);
+  Serial.printf("targetSteps  = %d\n", (int)targetStpCount);
+  Serial.printf("actStpCount  = %d\n", (int)actStpCount);
 
-    Serial.println("***********");
-    Serial.print("DRV_STATUS: ");
-    Serial.println(driver.DRV_STATUS(), BIN);
-  }
+  xSemaphoreTake(driverMutex, portMAX_DELAY);
+  Serial.printf("RMS current  = %u mA (cs=%u, ihold=%u)\n",
+                driver.rms_current(), driver.irun(), driver.ihold());
+  Serial.print("CHOPCONF: ");
+  Serial.println(driver.CHOPCONF(), BIN);
+  Serial.print("DRV_STATUS: ");
+  Serial.println(driver.DRV_STATUS(), BIN);
+  xSemaphoreGive(driverMutex);
+  Serial.println("***********");
 }
 
 void LongPressStart()
 {
-  Serial.println("LongPress");
-
   if (startup)
-  {
-  }
-  else
-  {
-
-    // Display
-
-    u8g2.setFont(u8g2_font_6x10_mr);
-    u8g2.firstPage();
-
-    do
-    {
-      u8g2.setCursor(10, 20);
-      u8g2.print("Close Valve...");
-    } while (u8g2.nextPage());
-
-    // Do a Valve calibration
-    // Full Steps + 10 more to close position
-    Serial.print("Set Run Current: ");
-    Serial.println(EXV.runCurrent);
-
-    driver.shaft(false);
-
-    for (int i = EXV.steps + 10; i > 0; i--)
-    {
-      digitalWrite(stStepPin, HIGH);
-      delayMicroseconds(pulsDelay);
-      digitalWrite(stStepPin, LOW);
-      delayMicroseconds(pulsDelay);
-    }
-
-    // Reset encoder counts
-    encoder.clearCount();
-
-    // Reset all counters
-    selPercCount =       // Percent selected
-        selStpCount =    // Steps selected
-        actPercCount =   // Percent actual
-        actStpCount = 0; // Steps actual
-  }
+    return;
+  // Re-reference: close fully (incl. overdrive) and reset position.
+  selPercCount = 0;
+  homeRequest = true;
 }
 
-void go(int steps)
+// =====================================================================
+// Driver status
+// =====================================================================
+const char *phaseText(bool a, bool b)
 {
-  for (int i = steps; i > 0; i--)
+  if (a && b)
+    return "A&B";
+  if (a)
+    return "A";
+  if (b)
+    return "B";
+  return "---";
+}
+
+void pollDriverStatus()
+{
+  xSemaphoreTake(driverMutex, portMAX_DELAY);
+  uint32_t status = driver.DRV_STATUS();
+  xSemaphoreGive(driverMutex);
+
+  textOL = phaseText(bitRead(status, 6), bitRead(status, 7));
+  textSHgnd = phaseText(bitRead(status, 2), bitRead(status, 3));
+  textSHph = phaseText(bitRead(status, 4), bitRead(status, 5));
+
+  if (bitRead(status, 1)) // otpw: over temperature pre-warning
+    textOT = "w";
+  if (bitRead(status, 0)) // ot: over temperature -> disable
   {
-    digitalWrite(stStepPin, HIGH);
-    delayMicroseconds(pulsDelay);
-    digitalWrite(stStepPin, LOW);
-    delayMicroseconds(pulsDelay);
+    textOT = "!";
+    driverFault = true;
+    digitalWrite(stEnPin, HIGH);
   }
 }
 
-void CoreTask0( void * parameter ) 
-{ 
-    disableCore0WDT();
-
-  for (;;) 
-  { 
-    
-   if (move)
-  {
-
-    if (diffCount > 0)
-    {
-      Serial.println("Open Valve...");
-      driver.shaft(true);
-
-      for (int i = diffCount; i > 0; i--)
-      {
-        actStpCount = actStpCount + 1;
-        digitalWrite(stStepPin, HIGH);
-        delayMicroseconds(pulsDelay);
-        digitalWrite(stStepPin, LOW);
-        delayMicroseconds(pulsDelay);
-      }
-    }
-
-    if (diffCount < 0)
-    {
-      Serial.println("Close Valve...");
-      driver.shaft(false);
-
-      for (int i = diffCount; i < 0; i++)
-      {
-        actStpCount = actStpCount - 1;
-        digitalWrite(stStepPin, HIGH);
-        delayMicroseconds(pulsDelay);
-        digitalWrite(stStepPin, LOW);
-        delayMicroseconds(pulsDelay);
-      }
-    }
-
-    
-    move = false;
-  }
-
-  yield();
-  delay(500);
-  } 
-} 
-
-
-
-//
+// =====================================================================
 // SETUP
-//
+// =====================================================================
 void setup()
 {
+  driverMutex = xSemaphoreCreateMutex();
 
-  xTaskCreatePinnedToCore(CoreTask0,"CPU_0",1000,NULL,1,&Core0TaskHnd,0);
-  
-
-  // PinModes
-  //
-  // Input
   pinMode(stEnPin, OUTPUT);
   pinMode(stStepPin, OUTPUT);
   pinMode(stDirPin, OUTPUT);
   pinMode(powerPin, OUTPUT);
-
-
   digitalWrite(powerPin, LOW);
+  digitalWrite(stStepPin, LOW);
   digitalWrite(stEnPin, LOW);
 
-  // Encoder Setup
-  //
-  ESP32Encoder::useInternalWeakPullResistors = UP; // Enable the weak pull up/down resistors
-
-  // encoder.attachHalfQuad(19, 18);
+  // Encoder
+  ESP32Encoder::useInternalWeakPullResistors = UP;
   encoder.attachSingleEdge(encAPin, encBPin);
-  encoder.setFilter(1023); // set starting count value after attaching
+  encoder.setFilter(1023);
   encoder.clearCount();
+  encCount_last = 0;
 
-  // Button attach
-  //
+  // Button
   pushButton.attachClick(Click);
   pushButton.attachDoubleClick(DoubleClick);
   pushButton.attachLongPressStart(LongPressStart);
-  // pushButton.attachLongPressStop(upLongPressStop);
-  // pushButton.attachDuringLongPress(upDuring);
-  // pushButton.attachMultiClick(upMultiClick);
 
-  // Start Comunications
-  // u8g2 Display
+  // Communication
   u8g2.begin();
-  u8g2.setFont(u8g2_font_6x10_mf);
-  // Serial Monitor
   Serial.begin(115200);
-  // Serial UART to TMC
-  Serial2.begin(115200); // HW UART drivers
+  Serial2.begin(115200);
 
-  driver.begin();       // SPI: Init CS pins and possible SW SPI pins
-  driver.toff(0);       // Enables driver in software
-  driver.microsteps(0); // Set microsteps to 1/16th
-  driver.rms_current(500, 0.5);
-  driver.en_spreadCycle(false); // Toggle spreadCycle on TMC2208/2209/2224
-  driver.pwm_autoscale(true);   // Needed for stealthChop
+  // Driver: keep it off until the valve (and its current) is known
+  driver.begin();
+  driver.toff(0);               // driver disabled
+  driver.microsteps(0);         // full step (MRES = 8), interpolated to 256 by MicroPlyer
+  driver.intpol(true);
+  driver.rms_current(100, 0.5); // safe minimum until a valve is selected
+  driver.en_spreadCycle(false); // stealthChop
+  driver.pwm_autoscale(true);   // needed for stealthChop
 
-  // Timer Setup
-  //
-  // set timers to actual
-  timer0_last =
-      timer1_last =
-          timer2_last =
-              timer3_last =
-                  micros();
-
-  do
+  // ---------------- Valve selection ----------------
+  while (startup)
   {
-
     pushButton.tick();
 
-    encCount = encoder.getCount();
+    item = constrain(item + readEncoder(), 0, valveCount - 1);
 
-    // Generate 'next' impulse from encoder
-    if (encCount > encCount_last)
+    if (sel)
     {
-      next = true;
-      cycle = false;
-      Serial.print("next = ");
-      Serial.println(next);
-
-      encCount_last = encCount;
-
-    }
-
-    // Generate 'prev' impulse from encoder
-    if (encCount < encCount_last)
-    {
-      prev = true;
-      cycle = false;
-      Serial.print("prev = ");
-      Serial.println(prev);
-
-      encCount_last = encCount;
- 
-    }
-
-    // Reset the 'next'/'prev' impulse after next cycle if set
-    if (cycle and (prev or next))
-    {
-      prev = false;
-      next = false;
-      cycle = 0;
-
-      Serial.println("reset");
-    }
-
-    if (next)
-    {
-      if (item < 2)
-      {
-        item = item + 1;
-        Serial.println(item);
-      }
-    }
-
-    if (prev)
-    {
-      if (item > 0)
-      {
-        item = item - 1;
-        Serial.println(item);
-      }
-    }
-
-    switch (item)
-    {
-    case 0:
-      textValve = "EX4-6";
-      if (select)
-      {
-        EXV = EX4;
-        startup = false;
-      }
-      break;
-    case 1:
-      textValve = "EX7";
-      if (select)
-      {
-        EXV = EX7;
-        startup = false;
-      }
-      break;
-    case 2:
-      textValve = "EX8";
-      if (select)
-      {
-        EXV = EX8;
-        startup = false;
-      }
-
-      break;
-
-    default:
-      break;
+      EXV = valves[item];
+      startup = false;
     }
 
     u8g2.clearBuffer();
     u8g2.setFontMode(1);
     u8g2.setFont(u8g2_font_6x10_mr);
-
     u8g2.setCursor(0, 10);
     u8g2.print(F("Startup"));
     u8g2.setCursor(0, 20);
     u8g2.print(F("Select Valve"));
     u8g2.setCursor(0, 45);
     u8g2.setFont(u8g2_font_10x20_mr);
-    u8g2.print(textValve);
+    u8g2.print(valves[item].name);
     u8g2.sendBuffer();
+  }
 
-    cycle = true;
+  // ---------------- Configure driver for valve ----------------
+  driver.rms_current(EXV.runCurrent, EXV.holdCurrentFactor);
+  driver.iholddelay(10);  // smooth ramp down to hold current
+  driver.TPOWERDOWN(20);  // ~0.4 s full current after the last step
+  driver.toff(5);         // enable driver
 
-  } while (startup);
+  Serial.printf("Valve: %s\n", EXV.name);
+  Serial.printf("Run current: %u mA (set: %u mA), hold factor: %.2f\n",
+                EXV.runCurrent, driver.rms_current(), EXV.holdCurrentFactor);
+  Serial.printf("Steps: %u, rate: %u steps/s, overdrive: %u\n",
+                EXV.steps, EXV.stepsPerSec, EXV.closeOverdrive);
 
-  u8g2.setFont(u8g2_font_6x10_mr);
-  u8g2.firstPage();
-  do
-  {
-    u8g2.setCursor(10, 20);
-    u8g2.print("Close Valve...");
-  } while (u8g2.nextPage());
+  // ---------------- Start motion task and reference ----------------
+  xTaskCreatePinnedToCore(motionTask, "motion", 4096, NULL, 1, &motionTaskHnd, 0);
 
-  // Do first Move of Valve to close
-  driver.toff(5);                                               // Enables driver in software
-  driver.rms_current(EXV.runCurrent, EXV.holdCurrentFactor);    // Set motor RMS current
-
-  Serial.print("Set Run Current: ");
-  Serial.println(EXV.runCurrent);
-  Serial.print("Set Hold Current: ");
-  Serial.println(EXV.holdCurrentFactor);
-
-  driver.shaft(false);
-
-  go(EXV.steps + 10);
+  homeRequest = true;
+  showMessage("Close Valve...");
+  while (homeRequest)
+    delay(50);
 
   encoder.clearCount();
-
+  encCount_last = 0;
+  statusLast = micros();
 }
 
-//
+// =====================================================================
 // LOOP
-//
-
+// =====================================================================
 void loop()
 {
-  // startMicros = micros();
-
   pushButton.tick();
 
+  // Selected opening: clamp at 0 / 100 % (no wrap-around for a valve)
+  selPercCount = constrain(selPercCount + readEncoder(), 0, 100);
+
+  int32_t act = actStpCount;
+  int actPercCount = act * 100 / EXV.steps;
+
+  // ---------------- Display ----------------
   u8g2.clearBuffer();
   u8g2.setFontMode(1);
   u8g2.setFont(u8g2_font_6x10_mr);
-  int cH = u8g2.getMaxCharHeight(); // Letter height
+  int cH = u8g2.getMaxCharHeight();
   int cW = u8g2.getMaxCharWidth();
+
+  if (homeRequest)
+  {
+    u8g2.setCursor(10, 20);
+    u8g2.print(F("Close Valve..."));
+    u8g2.sendBuffer();
+    return;
+  }
 
   // Row #1
   u8g2.setCursor(0, cH * 1 - 3);
-  u8g2.print(F("Current max:"));
-  u8g2.setCursor(cW * 13, cH * 1 - 3);
+  u8g2.print(EXV.name);
+  u8g2.setCursor(cW * 8, cH * 1 - 3);
   u8g2.print(EXV.runCurrent);
-  u8g2.setCursor(cW * 17, cH * 1 - 3);
-  u8g2.print(F("mA"));
+  u8g2.print(F("mA "));
+  u8g2.print(EXV.stepsPerSec);
+  u8g2.print(F("/s"));
   // Row #2
   u8g2.setCursor(0, cH * 2 - 3);
   u8g2.print(F("Steps max:"));
   u8g2.setCursor(cW * 13, cH * 2 - 3);
   u8g2.print(EXV.steps);
-  u8g2.setCursor(cW * 17, cH * 2 - 3);
-  u8g2.print(F("stps"));
   // Row #3
   u8g2.setCursor(0, cH * 3 - 3);
   u8g2.print(F("To go: "));
   u8g2.setCursor(cW * 8, cH * 3 - 3);
   u8g2.print(selPercCount);
-  u8g2.setCursor(cW * 13, cH * 3 - 3);
+  u8g2.setCursor(cW * 12, cH * 3 - 3);
   u8g2.print("%");
+  if (moving)
+  {
+    u8g2.setCursor(cW * 15, cH * 3 - 3);
+    u8g2.print(F("move"));
+  }
   // Row #4
   u8g2.setCursor(0, cH * 4 - 3);
   u8g2.print(F("T| OL | SC PH | GND |"));
@@ -506,8 +432,8 @@ void loop()
   u8g2.print(textSHgnd);
   // Big Row
   u8g2.setCursor(cW * 9, 61);
-  u8g2.print(actStpCount);
-  u8g2.setCursor(cW * 13, 61);
+  u8g2.print(act);
+  u8g2.setCursor(cW * 14, 61);
   u8g2.print("steps");
   u8g2.setFont(u8g2_font_10x20_mr);
   u8g2.setCursor(0, 64);
@@ -517,194 +443,10 @@ void loop()
 
   u8g2.sendBuffer();
 
-  encCount = encoder.getCount();
-
-  // Generate 'next' impulse from encoder
-  if (encCount > encCount_last)
+  // ---------------- Driver status ----------------
+  if (micros() - statusLast >= statusInterval)
   {
-    next = true;
-    cycle = false;
-    // Serial.print("next = ");
-    // Serial.println(next);
-
-    encCount_last = encCount;
-  
+    statusLast = micros();
+    pollDriverStatus();
   }
-
-  // Generate 'prev' impulse from encoder
-  if (encCount < encCount_last)
-  {
-    prev = true;
-    cycle = false;
-    // Serial.print("prev = ");
-    // Serial.println(prev);
-
-    encCount_last = encCount;
-
-  }
-
-  // Reset the 'next'/'prev' impulse after next cycle if set
-  if (cycle and (prev or next))
-  {
-    prev = false;
-    next = false;
-    cycle = 0;
-
-    Serial.println("reset");
-  }
-
-  if (next)
-  {
-    if (selPercCount < 100)
-    {
-      selPercCount = selPercCount + 1;
-      Serial.println("CU");
-      Serial.println(selPercCount);
-    }
-    else if (selPercCount == 100)
-    {
-      selPercCount = 0;
-      Serial.println("CU to 0");
-      Serial.println(selPercCount);
-    }
-  }
-
-  if (prev)
-  {
-    if (selPercCount > 0)
-    {
-      selPercCount = selPercCount - 1;
-      Serial.println("CD");
-      Serial.println(selPercCount);
-    }
-    else if (selPercCount == 0)
-    {
-      selPercCount = 100;
-      Serial.println("CD to 100");
-      Serial.println(selPercCount);
-    }
-  }
-
-  selStpCount = EXV.steps * selPercCount / 100;
-  actPercCount = actStpCount * 100 / EXV.steps;
-  diffCount = (EXV.steps * selPercCount / 100) - actStpCount;
-
-
-
-  // if (move)
-  // {
-
-  //   if (diffCount > 0)
-  //   {
-  //     Serial.println("Open Valve...");
-  //     driver.shaft(true);
-
-  //     for (int i = diffCount; i > 0; i--)
-  //     {
-  //       actStpCount = actStpCount + 1;
-  //       digitalWrite(stStepPin, HIGH);
-  //       delayMicroseconds(pulsDelay);
-  //       digitalWrite(stStepPin, LOW);
-  //       delayMicroseconds(pulsDelay);
-  //     }
-  //   }
-
-  //   if (diffCount < 0)
-  //   {
-  //     Serial.println("Close Valve...");
-  //     driver.shaft(false);
-
-  //     for (int i = diffCount; i < 0; i++)
-  //     {
-  //       actStpCount = actStpCount - 1;
-  //       digitalWrite(stStepPin, HIGH);
-  //       delayMicroseconds(pulsDelay);
-  //       digitalWrite(stStepPin, LOW);
-  //       delayMicroseconds(pulsDelay);
-  //     }
-  //   }
-
-    
-  //   move = false;
-  // }
- 
-
-  cycle = true;
-
-  if (micros() - timer0_last >= timer0)
-  {
-
-    timer0_last = micros();
-    status = driver.DRV_STATUS();
-
-    statOLa = bitRead(status, 6);
-    statOLb = bitRead(status, 7);
-    statS2vsa = bitRead(status, 4);
-    statS2vsb = bitRead(status, 5);
-    statS2ga = bitRead(status, 2);
-    statS2gb = bitRead(status, 3);
-    statOT = bitRead(status, 0);
-
-    if (statOLa and not statOLb)
-    {
-      textOL = "A";
-    }
-    else if (statOLb and not statOLa)
-    {
-      textOL = "B";
-    }
-    else if (statOLa and statOLb)
-    {
-      textOL = "A&B";
-    }
-    else
-    {
-      textOL = "---";
-    }
-
-    if (statS2ga and not statS2gb)
-    {
-      textSHgnd = "A";
-    }
-    else if (statS2gb and not statS2ga)
-    {
-      textSHgnd = "B";
-    }
-    else if (statS2ga and statS2gb)
-    {
-      textSHgnd = "A&B";
-    }
-    else
-    {
-      textSHgnd = "---";
-    }
-
-    if (statS2vsa and not statS2vsb)
-    {
-      textSHph = "A";
-    }
-    else if (statS2vsb and not statS2vsa)
-    {
-      textSHph = "B";
-    }
-    else if (statS2vsa and statS2vsb)
-    {
-      textSHph = "A&B";
-    }
-    else
-    {
-      textSHph = "---";
-    }
-
-    if (statOT)
-    {
-      textOT = "!";
-      digitalWrite(stEnPin, HIGH);
-    }
-  }
-
-  // stopMicros = micros();
-  // durationMicros = stopMicros - startMicros;
-  // Serial.print("CycleTime = ");
-  // Serial.println(durationMicros);
 }
